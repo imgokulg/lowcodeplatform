@@ -30,3 +30,9 @@ To switch to PostgreSQL locally, set `SPRING_PROFILES_ACTIVE=postgres` and provi
 - `implementation-plan.md`
 
 OpenAPI is available at `http://localhost:8080/swagger-ui.html` and the frontend at `http://localhost:5173`.
+
+## Running
+
+**Separate dev servers** (hot reload): `cd backend; mvn spring-boot:run` and `cd frontend; npm run dev` (UI on :5173, API on :8080).
+
+**Single service**: `.\build-all.ps1` builds the frontend, bundles it into the backend jar; then run `cd backend; java -jar target\lowcode-platform-0.1.0-SNAPSHOT.jar` and open http://localhost:8080 (run from `backend` so the relative H2 file path `./data` is the same as in dev).

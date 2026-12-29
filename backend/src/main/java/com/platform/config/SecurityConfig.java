@@ -28,7 +28,12 @@ public class SecurityConfig {
                     "/swagger-ui.html", "/oauth2/**", "/login/**", "/api/v1/auth/login",
                     "/api/v1/auth/csrf", "/api/v1/auth/register", "/api/v1/public/**")
                 .permitAll()
+                .requestMatchers(SecurityConfig::isFrontendRequest).permitAll()
                 .anyRequest().authenticated())
+            .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                new org.springframework.security.web.authentication.HttpStatusEntryPoint(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED),
+                new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/**")))
             .formLogin(form -> form
                 .loginProcessingUrl("/api/v1/auth/login")
                 .successHandler((request, response, authentication) -> {
@@ -41,6 +46,15 @@ public class SecurityConfig {
                 .logoutUrl("/api/v1/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)));
         return http.build();
+    }
+
+    /** Static files and client-side routes of the bundled frontend; the API stays protected. */
+    private static boolean isFrontendRequest(jakarta.servlet.http.HttpServletRequest request) {
+        if (!"GET".equals(request.getMethod()) && !"HEAD".equals(request.getMethod())) return false;
+        String path = request.getRequestURI();
+        for (String prefix : new String[] {"/api/", "/actuator", "/oauth2", "/login/", "/v3/", "/swagger-ui"})
+            if (path.startsWith(prefix)) return false;
+        return true;
     }
 
     @Bean

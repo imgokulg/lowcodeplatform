@@ -1,4 +1,5 @@
-export const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
+// Dev server talks to the backend on :8080; the bundled build is served by the backend, so it is same-origin.
+export const apiBase = import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
 export class ApiError extends Error {
   fieldErrors: Record<string, string>
   constructor(message: string, fieldErrors: Record<string, string> = {}) {
